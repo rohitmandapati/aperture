@@ -5,15 +5,16 @@
 #include <queue>
 #include <mutex>
 #include <thread>
-#include <conditional_variable>
+#include <condition_variable>
+#include "io/reader.cpp"
 
 
 using IQSample = std::complex<float>;
 using IQBlock = std::vector<IQSample>;
 
-const std::string FILE_PATH = "data/crossing/sample.iq";
+const std::string FILE_PATH = "data/test.iq";
 const double SAMPLE_RATE = 4000;
-const std::size_t BLOCK_SIZE = 1024;
+const std::size_t BLOCK_SIZE = 40;
 
 int main() {
     std::queue<IQBlock> buffer;
@@ -21,6 +22,9 @@ int main() {
     std::condition_variable cv;
 
     bool finished = false;
+
+    // launching streaming thread
+    auto start = std::chrono::steady_clock::now();
 
     std::thread reader([&]() {
         streamIQ(
@@ -34,16 +38,13 @@ int main() {
         );
     });
 
+    // consumer loop for buffer
     while (true) {
         std::unique_lock<std::mutex> lock(mutex);
 
-        cv.wait(lock, [&]() {
-            return !buffer.empty() || finished;
-        });
+        cv.wait(lock, [&]() { return !buffer.empty() || finished; });
 
-        if (buffer.empty() && finished) {
-            break;
-        }
+        if (buffer.empty() && finished) { break; }
 
         IQBlock block = std::move(buffer.front());
         buffer.pop();
@@ -52,6 +53,12 @@ int main() {
 
         // Future processing chain goes here.
         std::cout << "Received " << block.size() << " samples\n";
+
+        auto elapsed = std::chrono::duration<double, std::milli>(
+            std::chrono::steady_clock::now() - start
+        ).count();
+
+        std::cout << "Received at " << elapsed << " ms\n";
     }
 
     reader.join();
