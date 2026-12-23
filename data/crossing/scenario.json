@@ -1,0 +1,80 @@
+{
+  "name": "crossing",
+  "seed": 7,
+  "acquisition": {
+    "sample_rate_hz": 4000,
+    "pulse_duration_s": 0.025,
+    "frame_period_s": 0.8,
+    "chirp_start_hz": 100.0,
+    "chirp_stop_hz": 500.0,
+    "virtual_wave_speed": 100.0,
+    "receiver_positions": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        -1.0,
+        0.0
+      ]
+    ]
+  },
+  "scene": {
+    "description": "Two intersecting planar motion paths.",
+    "entities": [
+      {
+        "name": "A",
+        "start": [
+          -12,
+          13
+        ],
+        "end": [
+          12,
+          13
+        ],
+        "bend": [
+          0.0,
+          0.0
+        ],
+        "reflectivity": 1.0,
+        "active_from": 0.0,
+        "active_until": 1.0
+      },
+      {
+        "name": "B",
+        "start": [
+          12,
+          19
+        ],
+        "end": [
+          -12,
+          7
+        ],
+        "bend": [
+          0.0,
+          0.0
+        ],
+        "reflectivity": 0.8,
+        "active_from": 0.0,
+        "active_until": 1.0
+      }
+    ],
+    "iq_noise_std": 0.015,
+    "observation_noise_std": 0.35,
+    "missing_probability": 0.05,
+    "spurious_probability": 0.0,
+    "observation_blackout": null
+  },
+  "coordinate_units": "virtual_units",
+  "limitations": [
+    "No calibrated RF model",
+    "No coherent Doppler",
+    "No calibrated inter-channel carrier phase or angle observations",
+    "Gated receive windows only; no direct transmitter leakage",
+    "Cartesian observations are independent of I/Q"
+  ]
+}

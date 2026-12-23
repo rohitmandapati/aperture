@@ -1,0 +1,67 @@
+{
+  "schema_version": 2,
+  "model": "scaled_educational_pulse_echo",
+  "sample_encoding": "cf32_le",
+  "payloads": [
+    "rx_0.iq",
+    "rx_1.iq",
+    "rx_2.iq"
+  ],
+  "sample_rate_hz": 4000,
+  "channels": 3,
+  "transmitter_position": [
+    0.0,
+    0.0
+  ],
+  "receivers": [
+    {
+      "channel_index": 0,
+      "position": [
+        0.0,
+        0.0
+      ],
+      "payload": "rx_0.iq"
+    },
+    {
+      "channel_index": 1,
+      "position": [
+        1.0,
+        0.0
+      ],
+      "payload": "rx_1.iq"
+    },
+    {
+      "channel_index": 2,
+      "position": [
+        -1.0,
+        0.0
+      ],
+      "payload": "rx_2.iq"
+    }
+  ],
+  "coordinate_units": "virtual_units",
+  "bytes_per_complex_sample": 8,
+  "component_order": [
+    "I",
+    "Q"
+  ],
+  "frame_count": 32,
+  "samples_per_frame": 3100,
+  "bytes_per_frame": 24800,
+  "total_samples": 99200,
+  "frame_size_scope": "per_channel",
+  "bytes_per_frame_all_channels": 74400,
+  "total_samples_all_channels": 297600,
+  "frame_period_s": 0.8,
+  "receive_start_offset_s": 0.025,
+  "time_reference": "simulation_relative",
+  "frame_layout": "consecutive_receive_windows",
+  "channel_layout": "one_payload_per_receiver",
+  "receive_mode": "gated_after_transmit",
+  "reference_waveform": {
+    "kind": "finite_duration_complex_lfm",
+    "start_hz": 100.0,
+    "stop_hz": 500.0,
+    "duration_s": 0.025
+  }
+}
