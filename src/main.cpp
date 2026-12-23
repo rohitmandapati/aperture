@@ -15,6 +15,8 @@ using IQBlock = std::vector<IQSample>;
 const std::string FILE_PATH = "data/test.iq";
 const double SAMPLE_RATE = 4000;
 const std::size_t BLOCK_SIZE = 40;
+const double TX_DURATION_MS = 775;
+const double RX_DURATION_MS = 25;
 
 int main() {
     std::queue<IQBlock> buffer;
@@ -31,10 +33,12 @@ int main() {
             FILE_PATH,
             SAMPLE_RATE,
             BLOCK_SIZE,
+            TX_DURATION_MS,
+            RX_DURATION_MS,
             buffer,
             mutex,
             cv,
-            finished
+            finished,
         );
     });
 

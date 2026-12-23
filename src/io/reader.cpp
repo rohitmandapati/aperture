@@ -19,6 +19,8 @@ void streamIQ(
     const std::string& path,
     double sampleRate,
     std::size_t blockSize,
+    double tx_duration_ms,
+    double rx_duration_ms,
     std::queue<IQBlock>& buffer,
     std::mutex& mutex,
     std::condition_variable& cv,
@@ -40,8 +42,10 @@ void streamIQ(
 
     auto nextTime = std::chrono::steady_clock::now();
     const auto blockDuration = std::chrono::duration<double>(static_cast<double>(blockSize) / sampleRate);
+    const auto txDuration = (std::chrono::duration<double, std::milli>(tx_duration_ms));
+    int sent = 0;
 
-    while (true) 
+    do 
     {
         IQBlock block(blockSize);
 
@@ -72,6 +76,8 @@ void streamIQ(
             nextTime += std::chrono::duration_cast<std::chrono::steady_clock::duration>(blockDuration);
         }
 
+        nextTime += std::chrono::duration_cast<std::chrono::steady_clock::duration>(txDuration); // this assumes each block transmits one frame
+
         std::this_thread::sleep_until(nextTime);
         
         {
@@ -80,7 +86,7 @@ void streamIQ(
         }
         cv.notify_one();
 
-    }
+    } while (true);
 
     {
         std::lock_guard<std::mutex> lock(mutex);
