@@ -4,7 +4,7 @@
 #include <matched_filter.hpp>
 
 RangeProfile _matchedFilter(
-    const IQBlock& received,
+    IQBlock& received,
     const IQBlock& reference
 ) {
     std::size_t rx_samples = received.size();

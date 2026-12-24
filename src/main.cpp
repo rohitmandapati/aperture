@@ -6,7 +6,8 @@
 #include <mutex>
 #include <thread>
 #include <condition_variable>
-#include "io/reader.cpp"
+#include "io/reader.hpp"
+#include "processing/matched_filter.hpp"
 
 #include <types.hpp>
 
@@ -31,17 +32,6 @@ const double RX_DURATION_MS = 775;
 const int receiverCount = FILE_PATHS.size();
 const std::size_t BLOCK_SIZE = SAMPLE_RATE * RX_DURATION_MS / 1000.0;
 const IQBlock referenceIQBlock = std::move(referenceIQ(REFERENCE_FILE_PATH));
-
-struct ReceiverBuffer {
-    std::queue<IQBlock> buffer;
-    std::mutex mutex;
-    std::condition_variable cv;
-    bool finished = false;
-};
-
-struct IQFrame {
-    std::vector<IQBlock> blocks;
-};
 
 int main() {
     std::vector<ReceiverBuffer> receiverBuffers(receiverCount);
@@ -100,8 +90,7 @@ int main() {
         // Future processing chain goes here.
 
         RangeFrame rangeFrame = matchedFilter(frame, referenceIQBlock);
-
-        cpiBuffer.emplace_back();
+        cpiBuffer.emplace_back(rangeFrame);
 
     }
 

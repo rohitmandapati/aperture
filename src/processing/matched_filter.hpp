@@ -3,6 +3,6 @@
 #include "../types.hpp"
 
 RangeFrame matchedFilter(
-    const IQFrame& frame,
+    IQFrame& frame,
     const IQBlock& reference
 );

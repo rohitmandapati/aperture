@@ -18,3 +18,10 @@ struct RangeFrame {
 };
 
 using CPI = std::vector<RangeFrame>;
+
+struct ReceiverBuffer {
+    std::queue<IQBlock> buffer;
+    std::mutex mutex;
+    std::condition_variable cv;
+    bool finished = false;
+};
