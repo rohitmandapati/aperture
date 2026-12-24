@@ -5,6 +5,7 @@
 #include "../types.hpp"
 
 using DopplerSpectrum = std::vector<IQSample>;
+
 using RangeDopplerCube = std::vector<std::vector<DopplerSpectrum>>; // cube[receiver][range_bin][doppler-ed]
 
 DopplerSpectrum dft(const std::vector<IQSample>& samples);

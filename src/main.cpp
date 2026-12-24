@@ -107,8 +107,16 @@ int main() {
         
         if (cpiBuffer.size() == CPI_SIZE) {
             // cpi[frame].profiles[receiver][range bin]
-            auto cube = processDoppler(cpiBuffer, receiverCount, static_cast<int>(rangeFrame.profiles.size())); // cube[receiver][range_bin][doppler_bin]
+            auto cube = processDoppler(cpiBuffer, receiverCount, cpiBuffer.front().profiles.front().size()); // cube[receiver][range_bin][doppler_bin]
             
+            RangePowerCube power(receiverCount, std::vector<PowerSpectrum>(cube.front().size(), std::vector<float>(cube.front().front().size()) ));
+            for(int i = 0; i < receiverCount; i++) {
+                for (int j = 0; j < cube.front().size(); j++) {
+                    for (int k = 0; k < cube.front().front().size(); k++) {
+                        power[i][j][k] = std::norm(cube[i][j][k]);
+                    }
+                }
+            }
 
         }
 

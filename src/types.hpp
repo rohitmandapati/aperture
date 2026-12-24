@@ -27,3 +27,6 @@ struct ReceiverBuffer {
     std::condition_variable cv;
     bool finished = false;
 };
+
+using PowerSpectrum = std::vector<float>;
+using RangePowerCube = std::vector<std::vector<PowerSpectrum>>;
