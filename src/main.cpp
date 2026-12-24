@@ -14,18 +14,22 @@
 // =============================================================
 //              MODIFY THESE TO CHANGE DATA USED
 
-
+// file config
 const std::vector<std::string> FILE_PATHS = {
     "data/crossing/rx_0.iq",
     "data/crossing/rx_1.iq",
     "data/crossing/rx_2.iq"
 };
-
 const std::string REFERENCE_FILE_PATH = "data/crossing/reference.iq"; // single chirp reference
 
+// sampling config
 const double SAMPLE_RATE = 4000;
 const double TX_DURATION_MS = 25;
 const double RX_DURATION_MS = 775;
+
+// CPI config
+constexpr std::size_t CPI_SIZE = 16;
+constexpr std::size_t HOP_SIZE = 1;
 
 // =============================================================
 
@@ -89,8 +93,22 @@ int main() {
 
         // Future processing chain goes here.
 
+
+        // CPI forming
         RangeFrame rangeFrame = matchedFilter(frame, referenceIQBlock);
-        cpiBuffer.emplace_back(rangeFrame);
+        if (cpiBuffer.size() >= CPI_SIZE) {
+            int i = HOP_SIZE;
+            while (i > 0) {
+                cpiBuffer.pop_front();
+                i--;
+            }
+        }
+        cpiBuffer.push_back(std::move(rangeFrame));
+        
+        if (cpiBuffer.size() == CPI_SIZE) {
+            // doppler processing
+        }
+
 
     }
 

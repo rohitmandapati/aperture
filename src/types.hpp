@@ -2,6 +2,7 @@
 
 #include <complex>
 #include <vector>
+#include <deque>
 
 using IQSample = std::complex<float>;
 static_assert(sizeof(IQSample) == 8);
@@ -17,7 +18,7 @@ struct RangeFrame {
     std::vector<RangeProfile> profiles;
 };
 
-using CPI = std::vector<RangeFrame>;
+using CPI = std::deque<RangeFrame>;
 
 struct ReceiverBuffer {
     std::queue<IQBlock> buffer;
