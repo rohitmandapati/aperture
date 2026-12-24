@@ -1,6 +1,6 @@
 {
-  "schema_version": 2,
-  "model": "scaled_educational_pulse_echo",
+  "schema_version": 3,
+  "model": "scaled_educational_coherent_baseband_pulse_echo",
   "sample_encoding": "cf32_le",
   "payloads": [
     "rx_0.iq",
@@ -53,6 +53,12 @@
   "bytes_per_frame_all_channels": 74400,
   "total_samples_all_channels": 297600,
   "frame_period_s": 0.8,
+  "pulse_repetition_frequency_hz": 1.25,
+  "virtual_carrier_hz": 10000.0,
+  "virtual_wave_speed": 100.0,
+  "transmit_duration_s": 0.025,
+  "receive_duration_s": 0.775,
+  "phase_reference": "shared_ideal_coherent_complex_baseband",
   "receive_start_offset_s": 0.025,
   "time_reference": "simulation_relative",
   "frame_layout": "consecutive_receive_windows",
@@ -60,6 +66,11 @@
   "receive_mode": "gated_after_transmit",
   "reference_waveform": {
     "kind": "finite_duration_complex_lfm",
+    "payload": "reference.iq",
+    "sample_encoding": "cf32_le",
+    "sample_count": 100,
+    "bytes": 800,
+    "time_start_s": 0.0,
     "start_hz": 100.0,
     "stop_hz": 500.0,
     "duration_s": 0.025

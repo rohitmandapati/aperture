@@ -6,9 +6,9 @@
 #include "doppler.hpp"
 #include "../types.hpp"
 
-DoppleSpectrum dft(const std::vector<IQSample>& samples) {
+DopplerSpectrum dft(const std::vector<IQSample>& samples) {
     int P = samples.size();
-    DoppleSpectrum out(P);
+    DopplerSpectrum out(P);
     for (int k = 0; k < P; k++) {
         for (int p = 0; p < P ; p++) {
             out[k] += samples[p] * std::polar(1.0f, -2.0f * std::numbers::pi_v<float> * k * p / P);
@@ -18,7 +18,7 @@ DoppleSpectrum dft(const std::vector<IQSample>& samples) {
 }
 
 // Recursive FFT. Radix 2, samples.size() must be a power of 2
-DoppleSpectrum fft(const std::vector<IQSample>& samples) { 
+DopplerSpectrum fft(const std::vector<IQSample>& samples) { 
     std::size_t N = samples.size();
     if (N <= 1) { return samples; }
     if (N % 2 != 0) {throw std::invalid_argument("");}
@@ -26,7 +26,7 @@ DoppleSpectrum fft(const std::vector<IQSample>& samples) {
     std::vector<IQSample> E(N / 2);
     std::vector<IQSample> O(N / 2);
 
-    DoppleSpectrum out(N);
+    DopplerSpectrum out(N);
 
     for (int i = 0; i < N / 2; i++) {
         E[i] = samples[2 * i];
@@ -42,6 +42,23 @@ DoppleSpectrum fft(const std::vector<IQSample>& samples) {
         
         out[k] = even[k] + t;
         out[k + N/2] = even[k] - t;
+    }
+
+    return out;
+}
+
+RangeDopplerCube processDoppler(const CPI& cpiBuffer, int receiverCount, int rangeBinCount) { // cpi[frame/pulse].profiles[receiver][range bin]
+    RangeDopplerCube out(receiverCount, std::vector<DopplerSpectrum>(rangeBinCount)); // cube[receiver][range_bin][doppler_bin]
+    
+    for (int receiver = 0; receiver < receiverCount; receiver++){
+        for(int rangeBin = 0; rangeBin < rangeBinCount; rangeBin++) {
+            DopplerSpectrum slowTime(cpiBuffer.size());
+            for (std::size_t pulse = 0; pulse < slowTime.size(); pulse++) {
+                slowTime[pulse] = cpiBuffer[pulse].profiles[receiver][rangeBin];
+            }
+            DopplerSpectrum dop = fft(slowTime);
+            out[receiver][rangeBin] = std::move(dop);
+        }
     }
 
     return out;

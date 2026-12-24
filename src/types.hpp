@@ -19,6 +19,7 @@ struct RangeFrame {
 };
 
 using CPI = std::deque<RangeFrame>;
+// cpi[frame].profiles[receiver][range bin]
 
 struct ReceiverBuffer {
     std::queue<IQBlock> buffer;

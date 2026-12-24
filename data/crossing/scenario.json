@@ -8,6 +8,7 @@
     "chirp_start_hz": 100.0,
     "chirp_stop_hz": 500.0,
     "virtual_wave_speed": 100.0,
+    "virtual_carrier_hz": 10000.0,
     "receiver_positions": [
       [
         0.0,
@@ -71,10 +72,12 @@
   },
   "coordinate_units": "virtual_units",
   "limitations": [
-    "No calibrated RF model",
-    "No coherent Doppler",
-    "No calibrated inter-channel carrier phase or angle observations",
-    "Gated receive windows only; no direct transmitter leakage",
+    "Virtual units and carrier, not calibrated RF hardware",
+    "First-order within-frame path evolution; no retarded-time solver",
+    "Ideal common clock, point reflectors, illustrative amplitude law",
+    "No multipath, hardware impairments or direct transmitter leakage",
+    "Echoes outside gated receive window are clipped; no previous-pulse echoes",
+    "Slow-time aliasing and range migration are possible with these scene timings",
     "Cartesian observations are independent of I/Q"
   ]
 }

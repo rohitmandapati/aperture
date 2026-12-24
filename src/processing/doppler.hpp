@@ -4,8 +4,11 @@
 
 #include "../types.hpp"
 
-using DoppleSpectrum = std::vector<IQSample>;
+using DopplerSpectrum = std::vector<IQSample>;
+using RangeDopplerCube = std::vector<std::vector<DopplerSpectrum>>; // cube[receiver][range_bin][doppler-ed]
 
-DoppleSpectrum dft(const std::vector<IQSample>& samples);
+DopplerSpectrum dft(const std::vector<IQSample>& samples);
 
-DoppleSpectrum fft(const std::vector<IQSample>& samples);
+DopplerSpectrum fft(const std::vector<IQSample>& samples);
+
+RangeDopplerCube processDoppler(const CPI& cpiBuffer, const int receiverCount, int rangeBinCount);

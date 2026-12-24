@@ -8,6 +8,7 @@
 #include <condition_variable>
 #include "io/reader.hpp"
 #include "processing/matched_filter.hpp"
+#include "processing/doppler.hpp"
 
 #include <types.hpp>
 
@@ -93,9 +94,6 @@ int main() {
             break;
         }
 
-        // Future processing chain goes here.
-
-
         // CPI forming
         RangeFrame rangeFrame = matchedFilter(frame, referenceIQBlock);
         if (cpiBuffer.size() >= CPI_SIZE) {
@@ -108,7 +106,10 @@ int main() {
         cpiBuffer.push_back(std::move(rangeFrame));
         
         if (cpiBuffer.size() == CPI_SIZE) {
-            // doppler processing
+            // cpi[frame].profiles[receiver][range bin]
+            auto cube = processDoppler(cpiBuffer, receiverCount, static_cast<int>(rangeFrame.profiles.size())); // cube[receiver][range_bin][doppler_bin]
+            
+
         }
 
 
