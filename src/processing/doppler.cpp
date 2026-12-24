@@ -1,5 +1,7 @@
 #include <vector>
 #include <numbers>
+#include <complex>
+#include <stdexcept>
 
 #include "doppler.hpp"
 #include "../types.hpp"
@@ -12,5 +14,35 @@ DoppleSpectrum dft(const std::vector<IQSample>& samples) {
             out[k] += samples[p] * std::polar(1.0f, -2.0f * std::numbers::pi_v<float> * k * p / P);
         }
     }
+    return out;
+}
+
+// Recursive FFT. Radix 2, samples.size() must be a power of 2
+DoppleSpectrum fft(const std::vector<IQSample>& samples) { 
+    std::size_t N = samples.size();
+    if (N <= 1) { return samples; }
+    if (N % 2 != 0) {throw std::invalid_argument("");}
+
+    std::vector<IQSample> E(N / 2);
+    std::vector<IQSample> O(N / 2);
+
+    DoppleSpectrum out(N);
+
+    for (int i = 0; i < N / 2; i++) {
+        E[i] = samples[2 * i];
+        O[i] = samples[2 * i + 1];
+    }
+
+    auto even = fft(E);
+    auto odd = fft(O);
+
+    for (std::size_t k = 0; k < N / 2; k++) {
+        float theta = -2.0f * std::numbers::pi_v<float> * k / N;
+        IQSample t = std::polar(1.0f, theta) * odd[k];
+        
+        out[k] = even[k] + t;
+        out[k + N/2] = even[k] - t;
+    }
+
     return out;
 }
