@@ -33,6 +33,8 @@ constexpr std::size_t HOP_SIZE = 1;
 
 // =============================================================
 
+static_assert(HOP_SIZE > 0 && HOP_SIZE <= CPI_SIZE && SAMPLE_RATE > 0 && TX_DURATION_MS > 0 && RX_DURATION_MS > 0);
+
 const int receiverCount = FILE_PATHS.size();
 const std::size_t BLOCK_SIZE = SAMPLE_RATE * RX_DURATION_MS / 1000.0;
 const IQBlock referenceIQBlock = std::move(referenceIQ(REFERENCE_FILE_PATH));
