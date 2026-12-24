@@ -10,9 +10,30 @@
 #include <string>
 #include <utility>
 
-using IQSample = std::complex<float>;
-static_assert(sizeof(IQSample) == 8);
-using IQBlock = std::vector<IQSample>;
+#include <reader.hpp>
+
+// Non-threaded reading of a reference file, returns a block for the chirp reference
+IQBlock referenceIQ(
+    const std::string& path
+) {
+    std::ifstream file(path, std::ios::binary | std::ios::ate);
+
+    if (!file.is_open()) {
+        std::cerr << "Failed to open reference file";
+        return {};
+    }
+
+    std::size_t byte_count = static_cast<std::size_t>(file.tellg());
+    IQBlock out(byte_count / sizeof(IQSample));
+
+    file.seekg(0, std::ios::beg);
+    if (!file.read(reinterpret_cast<char*>(out.data()), byte_count)) {
+        std::cerr << "Cannot read file";
+        return {};
+    } 
+    
+    return out;
+}
 
 
 void streamIQ(
@@ -20,7 +41,7 @@ void streamIQ(
     double sampleRate,
     std::size_t blockSize,
     double tx_duration_ms,
-    double rx_duration_ms,
+    // double rx_duration_ms,
     std::queue<IQBlock>& buffer,
     std::mutex& mutex,
     std::condition_variable& cv,
@@ -43,7 +64,6 @@ void streamIQ(
     auto nextTime = std::chrono::steady_clock::now();
     const auto blockDuration = std::chrono::duration<double>(static_cast<double>(blockSize) / sampleRate);
     const auto txDuration = (std::chrono::duration<double, std::milli>(tx_duration_ms));
-    int sent = 0;
 
     do 
     {

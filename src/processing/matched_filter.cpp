@@ -1,16 +1,7 @@
 #include <complex>
 #include <vector>
 
-using IQSample = std::complex<float>;
-using IQBlock = std::vector<IQSample>;
-struct IQFrame {
-    std::vector<IQBlock> blocks;
-};
-using RangeProfile = std::vector<IQSample>;
-
-struct RangeFrame {
-    std::vector<RangeProfile> profiles;
-};
+#include <matched_filter.hpp>
 
 RangeProfile _matchedFilter(
     const IQBlock& received,
@@ -33,12 +24,12 @@ RangeProfile _matchedFilter(
     return out;
 };
 
-RangeFrame matchedFilter(const IQFrame& frame, const IQBlock& reference) {
+RangeFrame matchedFilter(IQFrame& frame, const IQBlock& reference) {
     RangeFrame out;
     out.profiles.resize(frame.blocks.size());
 
     for (int i = 0; i < frame.blocks.size(); i++) {
-        out.profiles[i] = std::move(_matchedFilter(frame.blocks[i], reference));
+        out.profiles[i] = (_matchedFilter(frame.blocks[i], reference));
     }
     return out;
 }

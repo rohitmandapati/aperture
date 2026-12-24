@@ -7,11 +7,8 @@
 #include <thread>
 #include <condition_variable>
 #include "io/reader.cpp"
-#include "processing/matched_filter.cpp"
 
-using IQSample = std::complex<float>;
-using IQBlock = std::vector<IQSample>;
-using CPI = std::vector<RangeFrame>;
+#include <types.hpp>
 
 // =============================================================
 //              MODIFY THESE TO CHANGE DATA USED
@@ -23,6 +20,8 @@ const std::vector<std::string> FILE_PATHS = {
     "data/crossing/rx_2.iq"
 };
 
+const std::string REFERENCE_FILE_PATH = "data/crossing/reference.iq"; // single chirp reference
+
 const double SAMPLE_RATE = 4000;
 const double TX_DURATION_MS = 25;
 const double RX_DURATION_MS = 775;
@@ -31,6 +30,7 @@ const double RX_DURATION_MS = 775;
 
 const int receiverCount = FILE_PATHS.size();
 const std::size_t BLOCK_SIZE = SAMPLE_RATE * RX_DURATION_MS / 1000.0;
+const IQBlock referenceIQBlock = std::move(referenceIQ(REFERENCE_FILE_PATH));
 
 struct ReceiverBuffer {
     std::queue<IQBlock> buffer;
@@ -68,7 +68,7 @@ int main() {
 
     //setup
     CPI cpiBuffer;
-    
+
     // cpiBuffer.reserve(1000); // explore this later
 
     // consumer loop for buffer
@@ -98,13 +98,8 @@ int main() {
         }
 
         // Future processing chain goes here.
-        // std::cout << "Received " << (frame.blocks.size() * frame.blocks[0].size()) << " samples\n";
 
-        // auto elapsed = std::chrono::duration<double, std::milli>(
-        //     std::chrono::steady_clock::now() - start
-        // ).count();
-
-        // std::cout << "Received frame at " << elapsed << " ms\n";
+        RangeFrame rangeFrame = matchedFilter(frame, referenceIQBlock);
 
         cpiBuffer.emplace_back();
 
